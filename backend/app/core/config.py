@@ -12,8 +12,6 @@ class Settings(BaseSettings):
     # Application settings
     APP_NAME: str = "PixelMotion AI"
     APP_VERSION: str = "1.0.0"
-    DEBUG: bool = True
-
     # Ephemeral processing directories. Persistent media is stored in Cloudinary.
     UPLOAD_DIR: Path = BASE_DIR / "storage" / "uploads"
     GENERATED_IMAGES_DIR: Path = BASE_DIR / "storage" / "generated_images"
