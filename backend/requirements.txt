@@ -5,7 +5,6 @@ python-multipart
 opencv-python
 numpy
 pillow
-pygame
 imageio
 imageio-ffmpeg
 pydantic-settings
