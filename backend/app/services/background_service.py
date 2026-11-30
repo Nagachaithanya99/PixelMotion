@@ -7,7 +7,6 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 from PIL import Image, ImageOps, UnidentifiedImageError
-from rembg import new_session, remove
 
 from app.core.config import settings
 from app.utils.file_handler import store_generated_file
@@ -23,6 +22,9 @@ _session_lock = threading.Lock()
 def _get_rembg_session():
     global _rembg_session
 
+    # Load ONNX Runtime only when background removal is first requested.
+    from rembg import new_session
+
     if _rembg_session is None:
         with _session_lock:
             if _rembg_session is None:
@@ -35,6 +37,8 @@ def _get_rembg_session():
 
 def _remove_background_sync(image_bytes: bytes) -> dict:
     try:
+        from rembg import remove
+
         # Step 1: Load human segmentation model.
         session = _get_rembg_session()
 
