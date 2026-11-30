@@ -1,0 +1,17 @@
+
+fastapi
+uvicorn[standard]
+python-multipart
+opencv-python
+numpy
+pillow
+pygame
+imageio
+imageio-ffmpeg
+pydantic-settings
+python-dotenv
+httpx
+pytest
+cloudinary
+rembg[cpu]
+huggingface-hub

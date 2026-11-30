@@ -1,0 +1,47 @@
+
+@import "tailwindcss";
+
+/* Global box sizing */
+* {
+  box-sizing: border-box;
+}
+
+/* Page defaults */
+html {
+  scroll-behavior: smooth;
+  width: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  font-family: Inter, system-ui, sans-serif;
+  background: #08080d;
+  color: #ffffff;
+}
+
+/* Form elements */
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Text selection */
+::selection {
+  background: #a855f7;
+  color: white;
+}
+
+/* Mobile viewport */
+#root {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
