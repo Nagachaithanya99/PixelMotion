@@ -1,6 +1,7 @@
 
 from pathlib import Path
 from uuid import uuid4
+from math import ceil, sqrt
 
 import cv2
 from fastapi import HTTPException
@@ -20,6 +21,14 @@ ALLOWED_STYLES = {
     "pixel_disintegration",
     "cinematic_reveal"
 }
+
+# Keep each request within the CPU budget of a Render web service. The cell
+# size selected in the UI is treated as a minimum: large source images use a
+# larger cell automatically so the particle count stays predictable.
+MAX_PARTICLES = 9_000
+OUTPUT_WIDTH = 960
+OUTPUT_HEIGHT = 540
+OUTPUT_FPS = 20
 
 
 def generate_animation(
@@ -99,19 +108,24 @@ def generate_animation(
             processing_image = original_image
 
         image_height, image_width = processing_image.shape[:2]
+        adaptive_cell_size = max(
+            cell_size,
+            ceil(sqrt((image_width * image_height) / MAX_PARTICLES)),
+        )
 
         print(f"Animation style: {animation_style}")
         print(f"Processing image: {image_width} x {image_height}")
+        print(f"Particle cell size: {adaptive_cell_size}px")
 
         cells = process_image(
             processing_image,
-            cell_size=cell_size
+            cell_size=adaptive_cell_size
         )
 
         particles = create_particles(
             cells=cells,
-            screen_width=1280,
-            screen_height=720,
+            screen_width=OUTPUT_WIDTH,
+            screen_height=OUTPUT_HEIGHT,
             image_width=image_width,
             image_height=image_height
         )
@@ -120,10 +134,10 @@ def generate_animation(
             particles=particles,
             original_image=processing_image,
             output_path=output_path,
-            screen_width=1280,
-            screen_height=720,
+            screen_width=OUTPUT_WIDTH,
+            screen_height=OUTPUT_HEIGHT,
             duration=duration,
-            fps=24,
+            fps=OUTPUT_FPS,
             animation_style=animation_style,
             movement_speed=movement_speed,
             background_color=background_color
@@ -142,8 +156,8 @@ def generate_animation(
             "duration": duration,
             "total_particles": len(particles),
             "animation_style": animation_style,
-            "resolution": "1280x720",
-            "fps": 24
+            "resolution": f"{OUTPUT_WIDTH}x{OUTPUT_HEIGHT}",
+            "fps": OUTPUT_FPS
         }
 
     except HTTPException:
