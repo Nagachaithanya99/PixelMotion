@@ -26,9 +26,23 @@ app = FastAPI(
 
 
 # Frontend connection
+# `FRONTEND_ORIGIN` is configurable for custom deployments. Keep the Render
+# static-site origin here as well so it works even when the environment
+# variable has not been set in the Render dashboard.
+allowed_origins = {
+    origin.strip().rstrip("/")
+    for origin in settings.FRONTEND_ORIGIN.split(",")
+    if origin.strip()
+}
+allowed_origins.update({
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "https://pixelmotion-1.onrender.com",
+})
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.FRONTEND_ORIGIN, "http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=sorted(allowed_origins),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
