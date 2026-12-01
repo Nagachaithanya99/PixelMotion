@@ -143,8 +143,13 @@ def generate_animation(
             background_color=background_color
         )
 
-        stored_video = store_generated_file(generated_video.read_bytes(), video_filename, "video")
-        generated_video.unlink(missing_ok=True)
+        generated_video_path = Path(generated_video)
+        stored_video = store_generated_file(
+            generated_video_path.read_bytes(),
+            video_filename,
+            "video",
+        )
+        generated_video_path.unlink(missing_ok=True)
         image_path.unlink(missing_ok=True)
         return {
             "success": True,
