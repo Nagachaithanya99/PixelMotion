@@ -1,7 +1,9 @@
 
 from fastapi import UploadFile, HTTPException
 from io import BytesIO
-from PIL import Image, ImageOps
+from pathlib import Path
+
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from app.core.security import validate_image_file
 from app.utils.file_handler import save_uploaded_file, delete_file
@@ -21,28 +23,34 @@ async def process_image_upload(file: UploadFile) -> dict:
 
     file_size = len(content)
 
-    # Validate filename, content type and size
+    # Validate the safe filename and upload size. The image type itself is
+    # verified from its bytes below because MIME types and extensions vary.
     validate_image_file(
         filename=filename,
         content_type=content_type,
         file_size=file_size
     )
 
-    # Reset file position so the storage function can read it
-    await file.seek(0)
-
     saved_file = None
     try:
         with Image.open(BytesIO(content)) as image:
             image_format = image.format
-            if image_format not in {"JPEG", "PNG", "WEBP"}:
-                raise HTTPException(status_code=400, detail="Unsupported image format.")
             image.verify()
         with Image.open(BytesIO(content)) as image:
-            width, height = ImageOps.exif_transpose(image).size
+            normalized_image = ImageOps.exif_transpose(image).convert("RGBA")
+            width, height = normalized_image.size
             if not width or not height or width * height > 40_000_000:
                 raise HTTPException(status_code=400, detail="Image resolution is too large.")
-        saved_file = await save_uploaded_file(file)
+
+            normalized_buffer = BytesIO()
+            normalized_image.save(normalized_buffer, format="PNG", optimize=True)
+            normalized_content = normalized_buffer.getvalue()
+
+        saved_file = await save_uploaded_file(
+            file,
+            content=normalized_content,
+            filename=f"{Path(filename).stem or 'image'}.png",
+        )
 
         return {
             "success": True,
@@ -56,6 +64,8 @@ async def process_image_upload(file: UploadFile) -> dict:
             "format": image_format
         }
 
+    except UnidentifiedImageError:
+        raise HTTPException(status_code=400, detail="The uploaded file is not a valid image.")
     except Exception:
         # Remove invalid image from storage
         if saved_file:

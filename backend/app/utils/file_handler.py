@@ -64,16 +64,22 @@ def store_generated_file(content: bytes, filename: str, resource_type: str = "im
         raise
 
 
-async def save_uploaded_file(file: UploadFile) -> dict:
+async def save_uploaded_file(
+    file: UploadFile,
+    *,
+    content: bytes | None = None,
+    filename: str | None = None,
+) -> dict:
     """
     Save an uploaded file with a unique filename.
     """
 
     # Get original extension
     original_name = Path(file.filename or "").name
-    extension = Path(original_name).suffix.lower()
+    storage_name = Path(filename or original_name).name
+    extension = Path(storage_name).suffix.lower()
 
-    if not original_name or not extension:
+    if not original_name or not storage_name or not extension:
         raise HTTPException(
             status_code=400,
             detail="Invalid filename."
@@ -83,7 +89,8 @@ async def save_uploaded_file(file: UploadFile) -> dict:
     unique_filename = f"{uuid4().hex}{extension}"
 
     # Read file content
-    content = await file.read()
+    if content is None:
+        content = await file.read()
 
     # Check file size
     if not content:

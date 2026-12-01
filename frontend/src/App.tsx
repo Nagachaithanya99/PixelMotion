@@ -211,12 +211,6 @@ function App() {
 
     if (!file) return;
 
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setAnimationError("Please select a JPG, PNG or WEBP image.");
-      event.target.value = "";
-      return;
-    }
-
     if (file.size > 10 * 1024 * 1024) {
       setAnimationError("Image size must not exceed 10 MB.");
       event.target.value = "";
@@ -812,7 +806,7 @@ function App() {
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/*"
           onChange={handleFileChange}
           className="hidden"
         />
@@ -829,7 +823,7 @@ function App() {
                 Choose an image from your phone
               </p>
               <span className="text-xs text-gray-600 mt-3">
-                JPG, PNG or WEBP · Maximum 10 MB
+                Most image formats supported by your device · Maximum 10 MB
               </span>
             </button>
           )}
